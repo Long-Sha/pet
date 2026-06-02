@@ -56,6 +56,13 @@
                     </view>
                     <text class="service-text">AI问诊</text>
                 </view>
+                <!-- AI宠物识别 -->
+                <view class="service-item" @click="goToService('pet-identification')">
+                    <view class="service-icon bg-purple">
+                        <text class="iconfont icon-scan"/>
+                    </view>
+                    <text class="service-text">AI宠物识别</text>
+                </view>
             </view>
         </view>
 
@@ -241,6 +248,10 @@ const goToService = (service) => {
 
 .bg-pink {
     background-color: #F56292;  /* 粉色背景 */
+}
+
+.bg-purple {
+    background-color: #9B59B6;  /* 紫色背景 */
 }
 
 /* 医院介绍区域样式 */

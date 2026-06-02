@@ -89,6 +89,14 @@
 						</view>
 					</view>
 
+					<!-- 养宠小贴士按钮 -->
+					<view class="tips-section" v-if="result">
+						<button class="btn-tips" @click="goToPetTips">
+							<text class="tips-icon">💡</text>
+							<text>查看{{ result.breed }}养护小贴士</text>
+						</button>
+					</view>
+
 					<!-- 分享按钮 -->
 					<view class="action-buttons">
 						<button class="btn-share" @click="shareResult">分享结果</button>
@@ -299,6 +307,14 @@ const saveResult = () => {
 			}
 		}
 	})
+}
+
+// 跳转到养宠小贴士页面
+const goToPetTips = () => {
+    if (!result.value || !result.value.breed) return
+    uni.navigateTo({
+        url: `/pages/pet-identification/tips?breed=${encodeURIComponent(result.value.breed)}&type=${encodeURIComponent(result.value.petType || '')}`
+    })
 }
 
 // 页面加载
@@ -627,6 +643,30 @@ onLoad(() => {
 								font-weight: bold;
 							}
 						}
+					}
+				}
+			}
+
+			.tips-section {
+				margin-bottom: 30rpx;
+
+				.btn-tips {
+					width: 100%;
+					background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+					color: white;
+					border: none;
+					border-radius: 15rpx;
+					padding: 25rpx;
+					font-size: 30rpx;
+					font-weight: bold;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					gap: 15rpx;
+					box-shadow: 0 6rpx 20rpx rgba(243, 156, 18, 0.3);
+
+					.tips-icon {
+						font-size: 36rpx;
 					}
 				}
 			}

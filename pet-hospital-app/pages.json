@@ -104,6 +104,12 @@
       }
     },
     {
+      "path": "pages/pet-identification/tips",
+      "style": {
+        "navigationBarTitleText": "养护小贴士"
+      }
+    },
+    {
       "path": "pages/common/popup/index",
       "style": {
         "navigationBarTitleText": "",
