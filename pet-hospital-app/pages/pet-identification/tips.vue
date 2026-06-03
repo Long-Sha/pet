@@ -2,67 +2,80 @@
     <view class="tips-container">
         <!-- 品种信息头部 -->
         <view class="breed-header">
+            <view class="header-icon">🐾</view>
             <view class="breed-name">{{ breed }}</view>
-            <view class="breed-type" v-if="petType">
-                <text class="type-tag">{{ petType }}</text>
-            </view>
+            <view class="breed-type" v-if="petType">{{ petType }}</view>
         </view>
 
         <!-- 加载状态 -->
-        <view class="tips-content" v-if="loading">
-            <view class="loading-box">
-                <view class="loading-spinner"></view>
-                <text class="loading-text">正在为您生成{{ breed }}的养护小贴士...</text>
+        <view class="tips-body" v-if="loading">
+            <view class="loading-dots">
+                <view class="dot"></view>
+                <view class="dot"></view>
+                <view class="dot"></view>
             </view>
-        </view>
-
-        <!-- Tips展示区域 (SSE流式) -->
-        <view class="tips-content" v-else-if="tipsContent">
-            <scroll-view class="tips-scroll" scroll-y>
-                <view class="tips-markdown">
-                    <rich-text :nodes="tipsContent"></rich-text>
-                </view>
-            </scroll-view>
+            <text class="loading-text">正在为{{ breed }}整理养护贴士...</text>
         </view>
 
         <!-- 空状态 -->
-        <view class="tips-content empty-state" v-else>
-            <view class="empty-icon">🐾</view>
+        <view class="tips-body empty-state" v-else-if="!tipsContent">
+            <view class="empty-icon">🌸</view>
             <text class="empty-title">想了解{{ breed }}的养护知识？</text>
-            <text class="empty-desc">点击下方按钮，AI将为您生成专属养护小贴士</text>
-        </view>
+            <text class="empty-desc">AI助手已准备就绪</text>
 
-        <!-- 底部操作区 -->
-        <view class="bottom-bar">
-            <view class="quick-questions" v-if="!tipsContent && !loading">
-                <text class="quick-title">快速提问：</text>
-                <view class="quick-tags">
-                    <view class="quick-tag" @click="askQuick('日常喂养和饮食注意事项')">🍖 喂养指南</view>
-                    <view class="quick-tag" @click="askQuick('毛发护理和清洁方法')">✨ 毛发护理</view>
-                    <view class="quick-tag" @click="askQuick('常见健康问题和预防')">🏥 健康管理</view>
-                    <view class="quick-tag" @click="askQuick('运动和日常互动建议')">🎾 运动互动</view>
+            <view class="quick-cards">
+                <view class="quick-card" @click="askQuick('日常喂养和饮食注意事项')">
+                    <text class="card-icon">🍖</text>
+                    <text class="card-text">喂养指南</text>
+                </view>
+                <view class="quick-card" @click="askQuick('毛发护理和清洁方法')">
+                    <text class="card-icon">✨</text>
+                    <text class="card-text">毛发护理</text>
+                </view>
+                <view class="quick-card" @click="askQuick('常见健康问题和预防')">
+                    <text class="card-icon">💚</text>
+                    <text class="card-text">健康管理</text>
+                </view>
+                <view class="quick-card" @click="askQuick('运动和日常互动建议')">
+                    <text class="card-icon">🎾</text>
+                    <text class="card-text">运动互动</text>
                 </view>
             </view>
 
-            <view class="input-row" v-if="!tipsContent && !loading">
+            <view class="input-row">
                 <input
                     class="custom-input"
                     v-model="question"
-                    :placeholder="'关于' + breed + '，你想了解什么？'"
+                    :placeholder="'关于' + breed + '，还想了解什么？'"
                     @confirm="getTips"
                 />
-                <button class="btn-send" @click="getTips" :disabled="loading">
-                    <text>发送</text>
-                </button>
+                <view class="btn-send" @click="getTips">
+                    <text class="send-icon">➤</text>
+                </view>
             </view>
+        </view>
 
-            <button class="btn-get-tips" v-if="!tipsContent && !loading && !question" @click="getTips">
-                <text>🔍 获取{{ breed }}养护小贴士</text>
-            </button>
+        <!-- Tips展示区域 -->
+        <view class="tips-body" v-else>
+            <scroll-view class="tips-scroll" scroll-y>
+                <view class="tips-card">
+                    <text class="tips-text">{{ tipsContent }}</text>
+                </view>
+            </scroll-view>
 
-            <button class="btn-reask" v-if="tipsContent && !loading" @click="resetAndReask">
-                <text>继续提问</text>
-            </button>
+            <view class="result-actions">
+                <view class="input-row" v-if="!loading">
+                    <input
+                        class="custom-input"
+                        v-model="question"
+                        :placeholder="'继续追问...'"
+                        @confirm="getTips"
+                    />
+                    <view class="btn-send" @click="getTips">
+                        <text class="send-icon">➤</text>
+                    </view>
+                </view>
+            </view>
         </view>
     </view>
 </template>
@@ -70,46 +83,29 @@
 <script setup>
 import { ref } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
-import config from '@/config'
-import { getToken } from '@/utils/auth'
 
-// URL参数
 const breed = ref('')
 const petType = ref('')
-
-// 状态
 const loading = ref(false)
 const tipsContent = ref('')
 const question = ref('')
 
 onLoad((options) => {
-    if (options.breed) {
-        breed.value = decodeURIComponent(options.breed)
-    }
-    if (options.type) {
-        petType.value = decodeURIComponent(options.type)
-    }
+    if (options.breed) breed.value = decodeURIComponent(options.breed)
+    if (options.type) petType.value = decodeURIComponent(options.type)
 })
 
-// SSE连接实例
 let eventSource = null
 
-// 获取养护小贴士（连接Agent SSE）
 const getTips = () => {
     if (loading.value) return
-
     loading.value = true
     tipsContent.value = ''
 
     const query = question.value || ''
+    const sseUrl = `http://localhost:8000/tips/agent-sse?breed=${encodeURIComponent(breed.value)}&question=${encodeURIComponent(query)}`
 
-    // 直接连Python Agent SSE（端口8000）
-    let sseUrl = `http://localhost:8000/tips/agent-sse?breed=${encodeURIComponent(breed.value)}&question=${encodeURIComponent(query)}`
-
-    // 关闭之前的连接
-    if (eventSource) {
-        eventSource.close()
-    }
+    if (eventSource) eventSource.close()
 
     eventSource = new EventSource(sseUrl)
 
@@ -119,7 +115,8 @@ const getTips = () => {
             loading.value = false
             return
         }
-        if (event.data && event.data.trim()) {
+        // 不要trim，否则会丢失换行符\n
+        if (event.data) {
             tipsContent.value += event.data
         }
     }
@@ -128,28 +125,18 @@ const getTips = () => {
         eventSource.close()
         loading.value = false
         if (!tipsContent.value) {
-            tipsContent.value = '<p style="text-align:center;color:#e74c3c;padding:40rpx;">❌ 获取养护小贴士失败<br/>请检查网络连接后重试</p>'
+            tipsContent.value = '获取失败，请检查网络后重试'
         }
     }
 }
 
-// 快捷提问
 const askQuick = (q) => {
     question.value = q
     getTips()
 }
 
-// 重置继续提问
-const resetAndReask = () => {
-    tipsContent.value = ''
-    question.value = ''
-}
-
-// 页面卸载时关闭SSE连接
 onUnload(() => {
-    if (eventSource) {
-        eventSource.close()
-    }
+    if (eventSource) eventSource.close()
 })
 </script>
 
@@ -158,177 +145,173 @@ onUnload(() => {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    background: linear-gradient(135deg, #fef9e7 0%, #fdebd0 100%);
+    background: #f5f9f6;
 }
 
 .breed-header {
-    background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
-    padding: 40rpx 30rpx;
+    background: linear-gradient(160deg, #a8d8b9 0%, #7ec8a0 40%, #5bae8a 100%);
+    padding: 50rpx 30rpx 40rpx;
     text-align: center;
-    box-shadow: 0 4rpx 16rpx rgba(243, 156, 18, 0.3);
+    border-radius: 0 0 40rpx 40rpx;
 
-    .breed-name {
-        font-size: 48rpx;
-        font-weight: bold;
-        color: white;
-        margin-bottom: 10rpx;
+    .header-icon {
+        font-size: 64rpx;
+        margin-bottom: 12rpx;
     }
 
-    .type-tag {
-        background: rgba(255,255,255,0.3);
-        padding: 6rpx 24rpx;
-        border-radius: 20rpx;
+    .breed-name {
+        font-size: 44rpx;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 4rpx;
+    }
+
+    .breed-type {
+        margin-top: 10rpx;
         font-size: 24rpx;
-        color: white;
+        color: rgba(255,255,255,0.8);
+        background: rgba(255,255,255,0.25);
+        display: inline-block;
+        padding: 4rpx 24rpx;
+        border-radius: 20rpx;
     }
 }
 
-.tips-content {
+.tips-body {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 30rpx;
     overflow: hidden;
+}
 
-    .loading-box {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        gap: 30rpx;
+.loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12rpx;
+    margin: 120rpx 0 30rpx;
 
-        .loading-spinner {
-            width: 80rpx;
-            height: 80rpx;
-            border: 6rpx solid #fdebd0;
-            border-top: 6rpx solid #f39c12;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
+    .dot {
+        width: 16rpx;
+        height: 16rpx;
+        background: #7ec8a0;
+        border-radius: 50%;
+        animation: bounce 0.6s infinite alternate;
 
-        .loading-text {
-            font-size: 28rpx;
-            color: #e67e22;
-        }
+        &:nth-child(2) { animation-delay: 0.2s; }
+        &:nth-child(3) { animation-delay: 0.4s; }
     }
+}
 
-    .tips-scroll {
-        height: 100%;
-        padding: 30rpx;
+@keyframes bounce {
+    from { transform: translateY(0); opacity: 0.4; }
+    to { transform: translateY(-20rpx); opacity: 1; }
+}
 
-        .tips-markdown {
-            background: white;
-            border-radius: 16rpx;
-            padding: 30rpx;
-            min-height: 200rpx;
-            box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
-        }
-    }
+.loading-text {
+    text-align: center;
+    font-size: 28rpx;
+    color: #7a9e8a;
 }
 
 .empty-state {
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20rpx;
-    padding: 60rpx;
 
     .empty-icon {
-        font-size: 100rpx;
+        font-size: 80rpx;
+        margin-bottom: 24rpx;
     }
 
     .empty-title {
-        font-size: 32rpx;
-        font-weight: bold;
-        color: #e67e22;
+        font-size: 34rpx;
+        font-weight: 600;
+        color: #3d5a4e;
+        margin-bottom: 8rpx;
     }
 
     .empty-desc {
         font-size: 26rpx;
-        color: #999;
+        color: #8aaa9a;
+        margin-bottom: 40rpx;
     }
 }
 
-.bottom-bar {
-    background: white;
-    padding: 20rpx 30rpx 40rpx;
-    box-shadow: 0 -2rpx 12rpx rgba(0,0,0,0.06);
+.quick-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16rpx;
+    margin-bottom: 36rpx;
 
-    .quick-questions {
-        margin-bottom: 20rpx;
-
-        .quick-title {
-            font-size: 24rpx;
-            color: #999;
-            margin-bottom: 15rpx;
-            display: block;
-        }
-
-        .quick-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15rpx;
-
-            .quick-tag {
-                background: #fff5ee;
-                color: #e67e22;
-                padding: 12rpx 24rpx;
-                border-radius: 30rpx;
-                font-size: 26rpx;
-                border: 1rpx solid #fdebd0;
-            }
-        }
-    }
-
-    .input-row {
+    .quick-card {
+        background: #fff;
+        border-radius: 20rpx;
+        padding: 24rpx 28rpx;
         display: flex;
-        gap: 15rpx;
         align-items: center;
+        gap: 12rpx;
+        box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
 
-        .custom-input {
-            flex: 1;
-            border: 1rpx solid #eee;
-            border-radius: 40rpx;
-            padding: 20rpx 30rpx;
-            font-size: 28rpx;
-            background: #f8f9fa;
-        }
-
-        .btn-send {
-            background: linear-gradient(135deg, #f39c12, #e74c3c);
-            color: white;
-            border: none;
-            border-radius: 40rpx;
-            padding: 20rpx 35rpx;
-            font-size: 28rpx;
-            font-weight: bold;
-        }
-    }
-
-    .btn-get-tips {
-        width: 100%;
-        background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
-        color: white;
-        border: none;
-        border-radius: 50rpx;
-        padding: 28rpx;
-        font-size: 32rpx;
-        font-weight: bold;
-        box-shadow: 0 6rpx 20rpx rgba(243, 156, 18, 0.3);
-    }
-
-    .btn-reask {
-        width: 100%;
-        background: #fff5ee;
-        color: #e67e22;
-        border: 1rpx solid #fdebd0;
-        border-radius: 50rpx;
-        padding: 24rpx;
-        font-size: 28rpx;
+        .card-icon { font-size: 32rpx; }
+        .card-text { font-size: 26rpx; color: #5a7a66; }
     }
 }
 
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+.input-row {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    width: 100%;
+
+    .custom-input {
+        flex: 1;
+        border: 1rpx solid #dce8e0;
+        border-radius: 50rpx;
+        padding: 20rpx 28rpx;
+        font-size: 28rpx;
+        background: #fff;
+        color: #3d5a4e;
+    }
+
+    .btn-send {
+        width: 72rpx;
+        height: 72rpx;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7ec8a0, #5bae8a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4rpx 12rpx rgba(94, 174, 138, 0.3);
+
+        .send-icon {
+            color: #fff;
+            font-size: 32rpx;
+            margin-left: 4rpx;
+        }
+    }
+}
+
+.tips-scroll {
+    flex: 1;
+    margin-bottom: 20rpx;
+}
+
+.tips-card {
+    background: #fff;
+    border-radius: 20rpx;
+    padding: 32rpx;
+    box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.04);
+
+    .tips-text {
+        font-size: 29rpx;
+        color: #3d5a4e;
+        line-height: 2;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+}
+
+.result-actions {
+    padding-top: 16rpx;
 }
 </style>

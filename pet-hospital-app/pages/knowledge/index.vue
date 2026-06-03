@@ -16,6 +16,16 @@
             </view>
         </view>
 
+        <!-- 萌宠百科入口 -->
+        <view class="encyclopedia-entry" @click="goToEncyclopedia">
+            <view class="entry-icon">📸</view>
+            <view class="entry-info">
+                <text class="entry-title">萌宠百科</text>
+                <text class="entry-desc">拍照识别宠物品种，获取专属养护指南</text>
+            </view>
+            <text class="entry-arrow">›</text>
+        </view>
+
         <!-- 知识文章列表 -->
         <view class="knowledge-list">
             <view class="knowledge-item"
@@ -78,6 +88,13 @@ const getContent = (content) => {
 //搜索知识文章
 const searchKnowledge = () => {
     load()
+}
+
+//跳转到萌宠百科页面
+const goToEncyclopedia = () => {
+  uni.navigateTo({
+      url: '/pages/pet-identification/index'
+  })
 }
 
 //跳转到养宠知识详情页面
@@ -190,6 +207,46 @@ const toDetail = (id) => {
     justify-content: space-between; /* 两端对齐 */
     font-size: 24rpx; /* 字体大小 */
     color: #999; /* 浅灰色 */
+}
+
+/* 萌宠百科入口样式 */
+.encyclopedia-entry {
+    display: flex;
+    align-items: center;
+    margin: 20rpx 30rpx;
+    padding: 30rpx;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16rpx;
+    box-shadow: 0 4rpx 16rpx rgba(102, 126, 234, 0.3);
+}
+
+.entry-icon {
+    font-size: 60rpx;
+    margin-right: 20rpx;
+}
+
+.entry-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.entry-title {
+    font-size: 32rpx;
+    font-weight: bold;
+    color: #fff;
+}
+
+.entry-desc {
+    font-size: 24rpx;
+    color: rgba(255,255,255,0.85);
+    margin-top: 6rpx;
+}
+
+.entry-arrow {
+    font-size: 48rpx;
+    color: rgba(255,255,255,0.7);
+    font-weight: bold;
 }
 
 /* 空状态容器样式 */
