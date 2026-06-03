@@ -146,8 +146,8 @@
 <script setup>
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { identifyPet } from '@/api/pet-identification'
-
+import config from '@/config'
+import { getToken } from '@/utils/auth'
 // 响应式数据
 const imageUrl = ref('')
 const identifying = ref(false)
@@ -210,11 +210,11 @@ const identifyPet = async () => {
 	try {
 		// 上传文件
 		const uploadRes = await uni.uploadFile({
-			url: `${import.meta.env.VITE_APP_BASE_API || ''}/ai/pet/identify`,
+			url: `${config.baseUrl}/ai/pet/identify`,
 			filePath: imageUrl.value,
 			name: 'image',
 			header: {
-				'Authorization': `Bearer ${uni.getStorageSync('token')}`
+				'Authorization': `Bearer ${getToken()}`
 			}
 		})
 
