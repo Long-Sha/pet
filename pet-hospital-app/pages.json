@@ -100,7 +100,7 @@
     {
       "path": "pages/pet-identification/index",
       "style": {
-        "navigationBarTitleText": "宠物识别"
+        "navigationBarTitleText": "萌宠百科"
       }
     },
     {

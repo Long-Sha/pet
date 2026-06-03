@@ -56,12 +56,12 @@
                     </view>
                     <text class="service-text">AI问诊</text>
                 </view>
-                <!-- AI宠物识别 -->
+                <!-- 萌宠百科 -->
                 <view class="service-item" @click="goToService('pet-identification')">
                     <view class="service-icon bg-purple">
                         <text class="iconfont icon-scan"/>
                     </view>
-                    <text class="service-text">AI宠物识别</text>
+                    <text class="service-text">萌宠百科</text>
                 </view>
             </view>
         </view>

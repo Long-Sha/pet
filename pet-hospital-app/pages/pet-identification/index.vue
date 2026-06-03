@@ -2,8 +2,8 @@
 	<view class="pet-identification-container">
 		<!-- 顶部导航 -->
 		<view class="header">
-			<view class="header-title">宠物识别</view>
-			<view class="header-subtitle">上传宠物照片，识别品种信息</view>
+			<view class="header-title">萌宠百科</view>
+			<view class="header-subtitle">上传宠物照片，智能识别品种并获取养护指南</view>
 		</view>
 
 		<!-- 上传区域 -->
@@ -73,20 +73,6 @@
 					<view class="processing-info">
 						<text class="info-label">处理时间:</text>
 						<text class="info-value">{{ result.processingTimeMs }}ms</text>
-					</view>
-
-					<!-- 备选品种 -->
-					<view class="alternative-breeds" v-if="result.alternativeBreeds && result.alternativeBreeds.length > 0">
-						<view class="section-title">其他可能品种</view>
-						<view class="breed-list">
-							<view class="alternative-breed" v-for="(alt, index) in result.alternativeBreeds" :key="index">
-								<text class="alt-breed-name">{{ alt.breed }}</text>
-								<view class="alt-confidence">
-									<view class="confidence-bar" :style="{ width: (alt.confidence * 100) + '%' }"></view>
-									<text class="confidence-text">{{ (alt.confidence * 100).toFixed(1) }}%</text>
-								</view>
-							</view>
-						</view>
 					</view>
 
 					<!-- 养宠小贴士按钮 -->
@@ -595,57 +581,6 @@ onLoad(() => {
 				}
 			}
 
-			.alternative-breeds {
-				margin-bottom: 30rpx;
-
-				.section-title {
-					font-size: 32rpx;
-					font-weight: bold;
-					color: #333;
-					margin-bottom: 20rpx;
-				}
-
-				.breed-list {
-					.alternative-breed {
-						margin-bottom: 20rpx;
-
-						.alt-breed-name {
-							display: block;
-							font-size: 28rpx;
-							color: #495057;
-							margin-bottom: 10rpx;
-						}
-
-						.alt-confidence {
-							position: relative;
-							height: 30rpx;
-							background: #e9ecef;
-							border-radius: 15rpx;
-							overflow: hidden;
-
-							.confidence-bar {
-								position: absolute;
-								top: 0;
-								left: 0;
-								height: 100%;
-								background: linear-gradient(90deg, #4facfe, #00f2fe);
-								border-radius: 15rpx;
-								transition: width 0.3s ease;
-							}
-
-							.confidence-text {
-								position: absolute;
-								right: 15rpx;
-								top: 50%;
-								transform: translateY(-50%);
-								font-size: 22rpx;
-								color: #495057;
-								font-weight: bold;
-							}
-						}
-					}
-				}
-			}
 
 			.tips-section {
 				margin-bottom: 30rpx;

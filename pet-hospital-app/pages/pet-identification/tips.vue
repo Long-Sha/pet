@@ -69,7 +69,9 @@
 
 <script setup>
 import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
+import config from '@/config'
+import { getToken } from '@/utils/auth'
 
 // URL参数
 const breed = ref('')
@@ -89,22 +91,46 @@ onLoad((options) => {
     }
 })
 
-// 获取养护小贴士（后续接RAG+Agent SSE）
+// SSE连接实例
+let eventSource = null
+
+// 获取养护小贴士（连接Agent SSE）
 const getTips = () => {
     if (loading.value) return
 
     loading.value = true
     tipsContent.value = ''
 
-    // TODO: 后续改为调用 Agent SSE 接口
-    // const query = question.value || '请为我生成' + breed.value + '的完整养护小贴士'
-    // 连接 /ai/tips/sse?breed=xxx&question=xxx
+    const query = question.value || ''
 
-    // 暂时模拟
-    setTimeout(() => {
-        tipsContent.value = '<p style="text-align:center;color:#999;padding:40rpx;">⏳ 养护小贴士功能即将上线<br/>届时将通过AI智能生成专属养护建议</p>'
+    // 直接连Python Agent SSE（端口8000）
+    let sseUrl = `http://localhost:8000/tips/agent-sse?breed=${encodeURIComponent(breed.value)}&question=${encodeURIComponent(query)}`
+
+    // 关闭之前的连接
+    if (eventSource) {
+        eventSource.close()
+    }
+
+    eventSource = new EventSource(sseUrl)
+
+    eventSource.onmessage = (event) => {
+        if (event.data === '[DONE]') {
+            eventSource.close()
+            loading.value = false
+            return
+        }
+        if (event.data && event.data.trim()) {
+            tipsContent.value += event.data
+        }
+    }
+
+    eventSource.onerror = () => {
+        eventSource.close()
         loading.value = false
-    }, 1500)
+        if (!tipsContent.value) {
+            tipsContent.value = '<p style="text-align:center;color:#e74c3c;padding:40rpx;">❌ 获取养护小贴士失败<br/>请检查网络连接后重试</p>'
+        }
+    }
 }
 
 // 快捷提问
@@ -118,6 +144,13 @@ const resetAndReask = () => {
     tipsContent.value = ''
     question.value = ''
 }
+
+// 页面卸载时关闭SSE连接
+onUnload(() => {
+    if (eventSource) {
+        eventSource.close()
+    }
+})
 </script>
 
 <style lang="scss" scoped>

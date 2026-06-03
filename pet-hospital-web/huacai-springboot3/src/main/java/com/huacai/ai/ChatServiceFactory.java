@@ -14,31 +14,22 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class ChatServiceFactory {
-    /**
-     * 聊天模型
-     */
+
     @Resource
     private ChatModel chatModel;
 
-    /**
-     * 流式输出模型
-     */
     @Resource
     private StreamingChatModel streamingChatModel;
 
     /**
-     * 创建对话服务Bean
+     * 创建AI问诊对话服务Bean
      */
     @Bean
     public ChatService chatService() {
-        ChatService codeService = AiServices.builder(ChatService.class)
+        return AiServices.builder(ChatService.class)
                 .chatModel(chatModel)
                 .streamingChatModel(streamingChatModel)
                 .chatMemoryProvider(memoryId -> MessageWindowChatMemory.withMaxMessages(10))
                 .build();
-
-        //返回对话实例
-        return codeService;
     }
-
 }

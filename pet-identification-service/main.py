@@ -1,5 +1,5 @@
-from fastapi import FastAPI, File, UploadFile, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, File, UploadFile, HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import logging
@@ -9,6 +9,8 @@ from PIL import Image
 import numpy as np
 
 from model import PetIdentificationModel
+from rag_service import get_rag
+from tips_agent import get_agent
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -105,6 +107,48 @@ async def identify_pets_batch(files: List[UploadFile] = File(...)):
             })
 
     return results
+
+
+@app.post("/tips/search")
+async def search_tips(request: Dict[str, Any]):
+    """
+    检索养宠Tips
+    """
+    try:
+        breed = request.get("breed", "")
+        query = request.get("query", "")
+        if not breed:
+            raise HTTPException(status_code=400, detail="品种名不能为空")
+        rag = get_rag()
+        results = rag.search(breed=breed, query=query)
+        return JSONResponse(content={
+            "breed": breed, "query": query,
+            "count": len(results), "tips": results
+        })
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Tips检索失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"检索失败: {str(e)}")
+
+
+@app.get("/tips/agent-sse")
+async def tips_agent_sse(breed: str, question: str = ""):
+    """
+    Agent SSE流式接口 — RAG检索 + DeepSeek生成养宠小贴士
+    由移动端直接调用，无需经过Java
+    """
+    agent = get_agent()
+    return StreamingResponse(
+        agent.generate_tips_stream(breed=breed, question=question),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "Access-Control-Allow-Origin": "*",
+        }
+    )
+
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
