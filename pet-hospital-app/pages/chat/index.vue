@@ -11,7 +11,7 @@
             <view class="message-list">
                 <!-- 欢迎消息 -->
                 <view v-if="messages.length === 0" class="welcome-message">
-                    <view class="welcome-icon">👋</view>
+                    <view class="welcome-icon">🐾</view>
                     <text class="welcome-title">您好！我是AI宠物问诊助手</text>
                     <text class="welcome-desc">我可以为您的宠物提供初步的健康咨询和症状分析</text>
                 </view>
@@ -24,12 +24,11 @@
                 >
                     <view class="message-avatar">
                         <view v-if="message.type === 'user'" class="avatar user-avatar">👤</view>
-                        <view v-else class="avatar ai-avatar">🤖</view>
+                        <view v-else class="avatar ai-avatar">🐶</view>
                     </view>
                     <view class="message-content-wrapper">
                         <view class="message-content">
                             <text class="message-text">{{ message.content }}</text>
-                            <!-- 当消息类型为AI且正在加载时，显示打字动画 -->
                             <view v-if="message.type === 'ai' && isLoading && index === messages.length - 1"
                                   class="typing-indicator">
                                 <text>AI正在输入</text>
@@ -49,15 +48,13 @@
         <!-- 输入区域 -->
         <view class="input-container">
             <view class="input-wrapper">
-                <textarea
+                <input
                   v-model="inputMessage"
                   :maxlength="500"
-                  placeholder="请描述您的宠物的症状或健康问题..."
+                  placeholder="请描述宠物的症状或健康问题..."
                   :disabled="isLoading"
                   @confirm="sendMessage"
                   class="custom-input"
-                  :style="{height: textareaHeight + 'rpx'}"
-                  @linechange="handleLineChange"
                 />
                 <view>
                     <button
@@ -76,143 +73,94 @@
 </template>
 
 <script setup>
-import {ref, reactive, onMounted, nextTick, onBeforeUnmount} from 'vue'
+import {ref, nextTick} from 'vue'
 import {sseChat} from "@/pages/api/hospital/chat";
 
-// 响应式数据
 const inputMessage = ref('')
 const messages = ref([])
 const isLoading = ref(false)
 const scrollTop = ref(0)
-const textareaHeight = ref(80)
 const streamingText = ref('')
 const eventSource = ref(null)
 
-// 发送消息
 const sendMessage = async () => {
     if (!inputMessage.value.trim() || isLoading.value) return
 
-    // 添加用户消息到聊天记录
-    const userMessage = {
+    messages.value.push({
         type: 'user',
         content: inputMessage.value,
         time: getCurrentTime()
-    }
-    messages.value.push(userMessage)
+    })
 
-    // 清空输入框
     const messageToSend = inputMessage.value
     inputMessage.value = ''
-    textareaHeight.value = 80
 
-    // 滚动到底部
     scrollToBottom()
 
     try {
         isLoading.value = true
         streamingText.value = ''
 
-        // 添加一个空的AI消息占位
-        const aiMessage = {
+        messages.value.push({
             type: 'ai',
             content: '',
             time: getCurrentTime()
-        }
-        messages.value.push(aiMessage)
+        })
 
-        // 生成记忆ID
-        const memoryId = Date.now() % 1000000 // 生成一个简单的memoryId
-
-        // 调用流式对话接口
+        const memoryId = Date.now() % 1000000
         const es = await sseChat(memoryId, messageToSend)
         eventSource.value = es
 
-        // 处理流式响应
         eventSource.value.onmessage = (event) => {
-
             if (event.data === '[DONE]') {
                 eventSource.value.close()
                 isLoading.value = false
-                // 完成后更新消息时间
-                const lastMessage = messages.value[messages.value.length - 1]
-                if (lastMessage && lastMessage.type === 'ai') {
-                    lastMessage.time = getCurrentTime()
-                }
+                const last = messages.value[messages.value.length - 1]
+                if (last && last.type === 'ai') last.time = getCurrentTime()
                 scrollToBottom()
                 streamingText.value = ''
                 return
             }
-
-            // 直接使用文本内容，不进行JSON解析
-            if (event.data && event.data.trim()) {
+            if (event.data) {
                 streamingText.value += event.data
-                // 更新最后一条AI消息的内容
-                const lastMessage = messages.value[messages.value.length - 1]
-                if (lastMessage && lastMessage.type === 'ai') {
-                    lastMessage.content = streamingText.value
-                }
+                const last = messages.value[messages.value.length - 1]
+                if (last && last.type === 'ai') last.content = streamingText.value
                 scrollToBottom()
             }
         }
 
-        eventSource.value.onerror = (error) => {
-            console.error('SSE连接错误:', error)
-            if (eventSource.value) {
-                eventSource.value.close()
-            }
+        eventSource.value.onerror = () => {
+            if (eventSource.value) eventSource.value.close()
             isLoading.value = false
-
-            // 显示错误消息
-            const lastMessage = messages.value[messages.value.length - 1]
-            if (lastMessage && lastMessage.type === 'ai') {
-                lastMessage.content = streamingText.value || '抱歉，服务暂时不可用，请稍后再试。'
-                lastMessage.time = getCurrentTime()
+            const last = messages.value[messages.value.length - 1]
+            if (last && last.type === 'ai' && !last.content) {
+                last.content = '抱歉，服务暂时不可用，请稍后再试。'
+                last.time = getCurrentTime()
             }
             scrollToBottom()
             streamingText.value = ''
         }
 
     } catch (error) {
-        console.error('发送消息失败:', error)
         isLoading.value = false
-
-        // 显示错误消息
-        const errorMessage = {
+        messages.value.push({
             type: 'ai',
-            content: '抱歉，发送消息失败，请检查网络连接后重试。',
+            content: '抱歉，发送失败，请检查网络后重试。',
             time: getCurrentTime()
-        }
-        messages.value.push(errorMessage)
+        })
         scrollToBottom()
         streamingText.value = ''
     }
 }
 
-// 处理文本域行数变化
-const handleLineChange = (e) => {
-    const lineCount = e.detail.lineCount
-    textareaHeight.value = Math.min(Math.max(80, lineCount * 40), 160)
-}
-
-// 滚动到底部
 const scrollToBottom = () => {
-    nextTick(() => {
-        scrollTop.value = 99999 // 设置一个足够大的值确保滚动到底部
-    })
+    nextTick(() => { scrollTop.value = 99999 })
 }
 
-// 获取当前时间
 const getCurrentTime = () => {
     const now = new Date()
     return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
 }
-
-// 组件卸载前关闭SSE连接
-onBeforeUnmount(() => {
-    if (eventSource.value) {
-        eventSource.value.close()
-    }
-})
 </script>
 
 <style scoped>
@@ -223,29 +171,6 @@ onBeforeUnmount(() => {
     background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
 }
 
-/* 头部样式 */
-.header {
-    background: linear-gradient(135deg, #4a90e2 0%, #63b3ed 100%);
-    color: white;
-    padding: 30rpx;
-    text-align: center;
-    box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
-}
-
-.header-title {
-    font-size: 36rpx;
-    font-weight: bold;
-    display: block;
-}
-
-.header-subtitle {
-    font-size: 24rpx;
-    opacity: 0.9;
-    display: block;
-    margin-top: 10rpx;
-}
-
-/* 聊天区域样式 */
 .chat-container {
     flex: 1;
     padding: 20rpx;
@@ -257,7 +182,6 @@ onBeforeUnmount(() => {
     flex-direction: column;
 }
 
-/* 欢迎消息样式 */
 .welcome-message {
     text-align: center;
     padding: 60rpx 30rpx;
@@ -284,7 +208,6 @@ onBeforeUnmount(() => {
     margin: 0 auto;
 }
 
-/* 消息样式 */
 .message {
     display: flex;
     margin-bottom: 40rpx;
@@ -292,14 +215,8 @@ onBeforeUnmount(() => {
 }
 
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20rpx);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(20rpx); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .message-avatar {
@@ -319,12 +236,10 @@ onBeforeUnmount(() => {
 
 .user-avatar {
     background: linear-gradient(135deg, #3498db, #2980b9);
-    color: white;
 }
 
 .ai-avatar {
-    background: linear-gradient(135deg, #9b59b6, #8e44ad);
-    color: white;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
 }
 
 .message-content-wrapper {
@@ -352,7 +267,7 @@ onBeforeUnmount(() => {
 }
 
 .message-text {
-    line-height: 1.6;
+    line-height: 1.8;
     font-size: 28rpx;
     white-space: pre-wrap;
     word-wrap: break-word;
@@ -365,17 +280,14 @@ onBeforeUnmount(() => {
     display: block;
 }
 
-.user-message .message-time {
-    text-align: right;
-}
+.user-message .message-time { text-align: right; }
 
-/* 打字指示器 */
 .typing-indicator {
     display: flex;
     align-items: center;
     margin-top: 16rpx;
-    color: #666;
     font-size: 24rpx;
+    color: #666;
 }
 
 .typing-dots {
@@ -392,26 +304,14 @@ onBeforeUnmount(() => {
     animation: typing 1.4s infinite ease-in-out;
 }
 
-.typing-dot:nth-child(1) {
-    animation-delay: -0.32s;
-}
-
-.typing-dot:nth-child(2) {
-    animation-delay: -0.16s;
-}
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
 @keyframes typing {
-    0%, 80%, 100% {
-        transform: scale(0.8);
-        opacity: 0.5;
-    }
-    40% {
-        transform: scale(1);
-        opacity: 1;
-    }
+    0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
 }
 
-/* 输入区域样式 */
 .input-container {
     background: white;
     border-top: 1rpx solid #e0e0e0;
@@ -423,34 +323,31 @@ onBeforeUnmount(() => {
     flex-direction: column;
     border: 1rpx solid #e0e0e0;
     border-radius: 20rpx;
-    background-color: #f8f9fa;
+    background: #f8f9fa;
     padding: 10rpx;
 }
 
 .custom-input {
     width: 100%;
-    background-color: transparent;
-    border-radius: 10rpx;
+    background: transparent;
     padding: 20rpx;
     font-size: 28rpx;
     border: none;
-    box-sizing: border-box;
-    resize: none;
+    height: 60rpx;
+    line-height: 60rpx;
 }
 
-.custom-input:focus {
-    outline: none;
-}
+.custom-input:focus { outline: none; }
 
 .send-button {
-    background: linear-gradient(135deg, #3498db, #2980b9);
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
     color: white;
     border-radius: 10rpx;
     padding: 15rpx 30rpx;
     font-size: 26rpx;
     font-weight: 600;
     border: none;
-    box-shadow: 0 4rpx 16rpx rgba(52, 152, 219, 0.3);
+    box-shadow: 0 4rpx 16rpx rgba(39, 174, 96, 0.3);
     transition: all 0.3s ease;
     min-width: 120rpx;
     display: flex;
@@ -460,13 +357,12 @@ onBeforeUnmount(() => {
 
 .send-button:active:not(.disabled) {
     transform: translateY(2rpx);
-    box-shadow: 0 2rpx 8rpx rgba(52, 152, 219, 0.3);
+    box-shadow: 0 2rpx 8rpx rgba(39, 174, 96, 0.3);
 }
 
 .send-button.disabled {
     background: #bdc3c7;
     box-shadow: none;
-    transform: none;
 }
 
 .loading-spinner {
@@ -479,11 +375,7 @@ onBeforeUnmount(() => {
 }
 
 @keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 </style>
