@@ -111,12 +111,9 @@
 	})
 
 	// 用户注册
-	const handleUserRegister = () => {
+	const handleForgotPassword = () => { proxy.$tab.redirectTo(`/pages/forgot-password/index`) }
+		const handleUserRegister = () => {
 		proxy.$tab.redirectTo(`/pages/register`)
-	}
-	// 忘记密码
-	const handleForgotPassword = () => {
-		proxy.$tab.redirectTo(`/pages/forgot-password/index`)
 	}
 	// 获取图形验证码
 	const getCode = () => {
@@ -163,135 +160,75 @@
 </script>
 
 <style lang="scss">
-	page {
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	}
+		page { background: #F0F4F0; }
+		.login-container {
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			padding: 0 52rpx;
 
-	.login-container {
-		padding: 0 30rpx;
+			.login-header {
+				text-align: center;
+				margin-bottom: 50rpx;
 
-		.login-header {
-			text-align: center;
-			padding: 120rpx 0 80rpx;
-
-			.logo {
-				width: 160rpx;
-				height: 160rpx;
-				border-radius: 20rpx;
-				margin: 0 auto 30rpx;
-				background: white;
-				padding: 20rpx;
-				box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.1);
+				.title { font-size: 44rpx; font-weight: 700; color: #2D3436; margin-bottom: 8rpx; }
+				.subtitle { font-size: 26rpx; color: #636E72; }
 			}
 
-			.title {
-				font-size: 40rpx;
-				font-weight: 600;
-				color: white;
-				margin-bottom: 15rpx;
-			}
+			.login-form {
+				background: #fff;
+				border-radius: 24rpx;
+				padding: 40rpx 36rpx;
+				box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.05);
 
-			.subtitle {
-				font-size: 28rpx;
-				color: rgba(255, 255, 255, 0.9);
-			}
-		}
+				.form-item {
+					margin-bottom: 24rpx;
 
-		.login-form {
-			background: white;
-			border-radius: 20rpx;
-			padding: 40rpx;
-			box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.15);
+					.input-wrapper {
+						display: flex;
+						align-items: center;
+						background: #F5F7F5;
+						border-radius: 16rpx;
+						padding: 20rpx 24rpx;
 
-			.form-item {
-				margin-bottom: 30rpx;
-
-				.input-wrapper {
-					display: flex;
-					align-items: center;
-					background: #f8f9fa;
-					border-radius: 15rpx;
-					padding: 20rpx 25rpx;
-
-					.input-icon {
-						font-size: 36rpx;
-						color: #6c757d;
-						margin-right: 15rpx;
+						.input-icon { font-size: 34rpx; color: #A0B0A4; margin-right: 16rpx; }
+						.input { flex: 1; font-size: 28rpx; color: #2D3436; background: transparent; }
 					}
 
-					.input {
-						flex: 1;
-						font-size: 28rpx;
-						color: #333;
-						background: transparent;
-					}
-				}
-
-				.captcha-wrapper {
-					display: flex;
-					align-items: center;
-					gap: 20rpx;
-
-					.captcha-input {
-						flex: 1;
-					}
-
-					.captcha-code {
-						width: 220rpx;
-						height: 70rpx;
-						border-radius: 15rpx;
-						background: #f8f9fa;
-
-						.captcha-img {
-							width: 100%;
-							height: 100%;
+					.captcha-wrapper {
+						display: flex; align-items: center; gap: 16rpx;
+						.captcha-input { flex: 1; }
+						.captcha-code {
+							width: 210rpx; height: 70rpx; border-radius: 14rpx;
+							overflow: hidden; background: #F5F7F5;
+							.captcha-img { width: 100%; height: 100%; }
 						}
 					}
+
+					.login-btn {
+						width: 100%; height: 92rpx; line-height: 92rpx;
+						background: #5B9A6F; border-radius: 46rpx;
+						color: #fff; font-size: 32rpx; font-weight: 600;
+						border: none; margin-top: 8rpx;
+						padding: 0; text-align: center;
+						&::after { border: none; }
+					}
+				}
+			}
+
+			.login-footer {
+				text-align: center; padding: 32rpx 0;
+
+				.forgot-link {
+					margin-bottom: 16rpx;
+					.link { font-size: 26rpx; color: #5B9A6F; }
 				}
 
-				.login-btn {
-					width: 100%;
-					height: 80rpx;
-					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-					border-radius: 15rpx;
-					color: white;
-					font-size: 32rpx;
-					font-weight: 500;
-					border: none;
-					box-shadow: 0 8rpx 20rpx rgba(102, 126, 234, 0.3);
+				.register-link {
+					.text { font-size: 26rpx; color: #636E72; }
+					.link { font-size: 26rpx; color: #5B9A6F; font-weight: 600; margin-left: 10rpx; }
 				}
 			}
 		}
-
-		.login-footer {
-			text-align: center;
-			padding: 40rpx 0;
-
-			.forgot-link {
-				margin-bottom: 20rpx;
-
-				.link {
-					font-size: 26rpx;
-					color: white;
-					text-decoration: underline;
-				}
-			}
-
-			.register-link {
-				margin-bottom: 20rpx;
-
-				.text {
-					font-size: 26rpx;
-					color: rgba(255, 255, 255, 0.8);
-				}
-
-				.link {
-					font-size: 26rpx;
-					color: white;
-					margin: 0 10rpx;
-					text-decoration: underline;
-				}
-			}
-		}
-	}
-</style>
+	</style>
