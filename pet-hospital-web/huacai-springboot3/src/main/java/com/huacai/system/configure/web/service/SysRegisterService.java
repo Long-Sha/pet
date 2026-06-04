@@ -22,6 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class SysRegisterService
 {
+    private static final String EMAIL_CODE_KEY = "email_code:";
+
     @Autowired
     private ISysUserService userService;
 
@@ -30,6 +32,9 @@ public class SysRegisterService
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private EmailService emailService;
 
     /**
      * 注册
@@ -47,7 +52,22 @@ public class SysRegisterService
             validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
         }
 
-        if (StringUtils.isEmpty(username))
+        // 邮箱验证码校验
+        String email = registerBody.getEmail();
+        String emailCode = registerBody.getEmailCode();
+        if (StringUtils.isEmpty(email))
+        {
+            msg = "邮箱不能为空";
+        }
+        else if (StringUtils.isEmpty(emailCode))
+        {
+            msg = "邮箱验证码不能为空";
+        }
+        else if (!emailService.verifyCode(email, emailCode))
+        {
+            msg = "邮箱验证码错误或已过期";
+        }
+        else if (StringUtils.isEmpty(username))
         {
             msg = "用户名不能为空";
         }
@@ -73,10 +93,15 @@ public class SysRegisterService
         {
             sysUser.setNickName(username);
             sysUser.setPassword(SecurityUtils.encryptPassword(password));
+            sysUser.setEmail(email);
             boolean regFlag = userService.registerUser(sysUser);
             if (!regFlag)
             {
                 msg = "注册失败,请联系系统管理人员";
+            }
+            else
+            {
+                emailService.removeCode(email);
             }
         }
         return msg;

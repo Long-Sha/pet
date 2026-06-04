@@ -92,6 +92,14 @@ public interface ISysUserService
     public boolean checkEmailUnique(SysUser user);
 
     /**
+     * 通过邮箱查询用户
+     *
+     * @param email 邮箱
+     * @return 用户信息
+     */
+    public SysUser selectUserByEmail(String email);
+
+    /**
      * 校验用户是否允许操作
      *
      * @param user 用户信息

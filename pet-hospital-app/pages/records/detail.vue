@@ -155,7 +155,7 @@ onLoad((options) => {
 /* 页面容器样式 */
 .record-detail-container {
     background-color: #f8f9fa; /* 浅灰色背景 */
-    min-height: 100vh; /* 最小高度为整个视口高度 */
+     /* 最小高度为整个视口高度 */
     padding-bottom: 40rpx; /* 底部内边距 */
 }
 

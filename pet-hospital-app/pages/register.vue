@@ -1,7 +1,6 @@
 <template>
 	<view class="register-container">
 		<view class="register-header">
-			<image class="logo" :src="globalConfig.appInfo.logo" mode="aspectFit"></image>
 			<view class="title">注册</view>
 			<view class="subtitle">创建您的账户</view>
 		</view>
@@ -46,6 +45,38 @@
 				</view>
 			</view>
 
+			<view class="form-item">
+				<view class="input-wrapper">
+					<view class="iconfont icon-email input-icon"></view>
+					<input
+						v-model="registerForm.email"
+						class="input"
+						type="text"
+						placeholder="请输入邮箱"
+						maxlength="50"
+					/>
+				</view>
+			</view>
+
+			<view class="form-item">
+				<view class="captcha-wrapper">
+					<view class="input-wrapper captcha-input">
+						<view class="iconfont icon-code input-icon"></view>
+						<input
+							v-model="registerForm.emailCode"
+							type="number"
+							class="input"
+							placeholder="请输入邮箱验证码"
+							maxlength="6"
+						/>
+					</view>
+					<view class="captcha-code send-code-btn" @click="sendEmailCode">
+						<text v-if="!counting">{{ countBtnText }}</text>
+						<text v-else>{{ countdown }}s后重发</text>
+					</view>
+				</view>
+			</view>
+
 			<view class="form-item" v-if="captchaEnabled">
 				<view class="captcha-wrapper">
 					<view class="input-wrapper captcha-input">
@@ -54,7 +85,7 @@
 							v-model="registerForm.code"
 							type="number"
 							class="input"
-							placeholder="请输入验证码"
+							placeholder="请输入图形验证码"
 							maxlength="4"
 						/>
 					</view>
@@ -85,32 +116,34 @@
 	} from 'vue'
 	import {
 		getCodeImg,
-		register as registerRequset
+		register as registerRequset,
+		sendVerifyCode
 	} from '@/api/login'
-
-	import useUserStore from '@/store/modules/user'
 
 	const {
 		proxy
 	} = getCurrentInstance();
 
-	const userStore = useUserStore();
-
 	const codeUrl = ref('');
 	const captchaEnabled = ref(false);
-	const globalConfig = ref(getApp().globalData.config);
 	const registerForm = ref({
 		username: "",
 		password: "",
 		confirmPassword: "",
+		email: "",
+		emailCode: "",
 		code: "",
 		uuid: ''
 	});
-	// 用户登录
+	const counting = ref(false);
+	const countdown = ref(60);
+	const countBtnText = ref("发送验证码");
+	let timer = null;
+
 	const handleUserLogin = () => {
 		proxy.$tab.redirectTo('/pages/login')
 	}
-	// 获取图形验证码
+
 	const getCode = () => {
 		getCodeImg().then(res => {
 			captchaEnabled.value = res.captchaEnabled === undefined ? true : res.captchaEnabled
@@ -120,7 +153,38 @@
 			}
 		})
 	}
-	// 注册方法
+
+	const sendEmailCode = () => {
+		const email = registerForm.value.email
+		if (!email) {
+			proxy.$modal.msgError("请先输入邮箱")
+			return
+		}
+		if (!/^[\w.\-]+@[\w\-]+(\.[\w\-]+)+$/.test(email)) {
+			proxy.$modal.msgError("邮箱格式不正确")
+			return
+		}
+		if (counting.value) return
+
+		counting.value = true
+		countdown.value = 60
+		countBtnText.value = "发送中..."
+		sendVerifyCode(email).then(() => {
+			proxy.$modal.msgSuccess("验证码已发送")
+			timer = setInterval(() => {
+				countdown.value--
+				if (countdown.value <= 0) {
+					clearInterval(timer)
+					counting.value = false
+					countBtnText.value = "重新发送"
+				}
+			}, 1000)
+		}).catch(() => {
+			counting.value = false
+			countBtnText.value = "发送验证码"
+		})
+	}
+
 	const handleRegister = async () => {
 		if (registerForm.value.username === "") {
 			proxy.$modal.msgError("请输入您的账号")
@@ -130,6 +194,10 @@
 			proxy.$modal.msgError("请再次输入您的密码")
 		} else if (registerForm.value.password !== registerForm.value.confirmPassword) {
 			proxy.$modal.msgError("两次输入的密码不一致")
+		} else if (registerForm.value.email === "") {
+			proxy.$modal.msgError("请输入邮箱")
+		} else if (registerForm.value.emailCode === "") {
+			proxy.$modal.msgError("请输入邮箱验证码")
 		} else if (registerForm.value.code === "" && captchaEnabled.value) {
 			proxy.$modal.msgError("请输入验证码")
 		} else {
@@ -137,7 +205,7 @@
 			register()
 		}
 	}
-	// 用户注册
+
 	const register = async () => {
 		registerRequset(registerForm.value).then(res => {
 			proxy.$modal.closeLoading()
@@ -154,20 +222,14 @@
 			}
 		})
 	}
-	// 注册成功后，处理函数
-	const registerSuccess = (result) => {
-		// 设置用户信息
-		userStore.getInfo().then(res => {
-			proxy.$tab.reLaunch('/pages/index')
-		})
-	}
+
 	getCode();
 </script>
 
 <style lang="scss">
 	page {
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		min-height: 100vh;
+		
 	}
 
 	.register-container {
@@ -175,7 +237,7 @@
 
 		.register-header {
 			text-align: center;
-			padding: 120rpx 0 80rpx;
+			padding: 40rpx 0 30rpx;
 
 			.logo {
 				width: 160rpx;
@@ -203,11 +265,11 @@
 		.register-form {
 			background: white;
 			border-radius: 20rpx;
-			padding: 40rpx;
+			padding: 30rpx;
 			box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.15);
 
 			.form-item {
-				margin-bottom: 30rpx;
+				margin-bottom: 20rpx;
 
 				.input-wrapper {
 					display: flex;
@@ -243,13 +305,24 @@
 						width: 220rpx;
 						height: 70rpx;
 						border-radius: 15rpx;
-						overflow: hidden;
 						background: #f8f9fa;
 
 						.captcha-img {
 							width: 100%;
 							height: 100%;
 						}
+					}
+
+					.send-code-btn {
+						width: 220rpx;
+						height: 70rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						background: #667eea;
+						color: white;
+						font-size: 24rpx;
+						border-radius: 15rpx;
 					}
 				}
 

@@ -1,6 +1,5 @@
 <template>
     <view class="container">
-
         <!-- 聊天消息区域 -->
         <scroll-view
           class="chat-container"
@@ -42,10 +41,12 @@
                         <text class="message-time">{{ message.time }}</text>
                     </view>
                 </view>
+                <!-- 底部占位，防止最后一条消息被输入框遮挡 -->
+                <view style="height: 20rpx;"></view>
             </view>
         </scroll-view>
 
-        <!-- 输入区域 -->
+        <!-- 输入区域 - 固定在底部 -->
         <view class="input-container">
             <view class="input-wrapper">
                 <input
@@ -56,17 +57,15 @@
                   @confirm="sendMessage"
                   class="custom-input"
                 />
-                <view>
-                    <button
-                      @click="sendMessage"
-                      :disabled="isLoading || !inputMessage.trim()"
-                      class="send-button"
-                      :class="{ 'disabled': isLoading || !inputMessage.trim() }"
-                    >
-                        <text v-if="!isLoading">发送</text>
-                        <view v-else class="loading-spinner"></view>
-                    </button>
-                </view>
+                <button
+                  @click="sendMessage"
+                  :disabled="isLoading || !inputMessage.trim()"
+                  class="send-button"
+                  :class="{ 'disabled': isLoading || !inputMessage.trim() }"
+                >
+                    <text v-if="!isLoading">发送</text>
+                    <view v-else class="loading-spinner"></view>
+                </button>
             </view>
         </view>
     </view>
@@ -164,17 +163,22 @@ const getCurrentTime = () => {
 </script>
 
 <style scoped>
+page {
+    background: #f5f6fa;
+    height: 100%;
+}
+
 .container {
     display: flex;
     flex-direction: column;
-    height: 93vh;
-    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+    height: 100%;
+    background: #f5f6fa;
 }
 
 .chat-container {
     flex: 1;
     padding: 20rpx;
-    overflow: auto;
+    padding-bottom: 120rpx;
 }
 
 .message-list {
@@ -184,26 +188,28 @@ const getCurrentTime = () => {
 
 .welcome-message {
     text-align: center;
-    padding: 60rpx 30rpx;
+    padding: 120rpx 60rpx;
     color: #495057;
 }
 
 .welcome-icon {
-    font-size: 80rpx;
-    margin-bottom: 30rpx;
+    font-size: 100rpx;
+    margin-bottom: 40rpx;
 }
 
 .welcome-title {
     font-size: 36rpx;
     font-weight: bold;
     display: block;
-    margin-bottom: 20rpx;
+    margin-bottom: 24rpx;
+    color: #333;
 }
 
 .welcome-desc {
     font-size: 28rpx;
     display: block;
-    line-height: 1.5;
+    line-height: 1.6;
+    color: #888;
     max-width: 500rpx;
     margin: 0 auto;
 }
@@ -221,6 +227,7 @@ const getCurrentTime = () => {
 
 .message-avatar {
     margin: 0 20rpx;
+    flex-shrink: 0;
 }
 
 .avatar {
@@ -242,6 +249,10 @@ const getCurrentTime = () => {
     background: linear-gradient(135deg, #27ae60, #2ecc71);
 }
 
+.user-message {
+    flex-direction: row-reverse;
+}
+
 .message-content-wrapper {
     max-width: 70%;
 }
@@ -255,15 +266,15 @@ const getCurrentTime = () => {
 
 .user-message .message-content {
     background: linear-gradient(135deg, #3498db, #2980b9);
-    color: white;
+    color: #fff;
     border-bottom-right-radius: 8rpx;
 }
 
 .ai-message .message-content {
-    background: #ffffff;
+    background: #fff;
     color: #495057;
     border-bottom-left-radius: 8rpx;
-    border: 1rpx solid #eef0f5;
+    border: 2rpx solid #eef0f5;
 }
 
 .message-text {
@@ -287,7 +298,7 @@ const getCurrentTime = () => {
     align-items: center;
     margin-top: 16rpx;
     font-size: 24rpx;
-    color: #666;
+    color: #888;
 }
 
 .typing-dots {
@@ -299,7 +310,7 @@ const getCurrentTime = () => {
     width: 12rpx;
     height: 12rpx;
     border-radius: 50%;
-    background-color: #666;
+    background-color: #888;
     margin: 0 4rpx;
     animation: typing 1.4s infinite ease-in-out;
 }
@@ -313,46 +324,51 @@ const getCurrentTime = () => {
 }
 
 .input-container {
-    background: white;
-    border-top: 1rpx solid #e0e0e0;
-    padding: 20rpx;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 2rpx solid #e8e8e8;
+    padding: 16rpx 20rpx;
+    padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+    z-index: 100;
 }
 
 .input-wrapper {
     display: flex;
-    flex-direction: column;
-    border: 1rpx solid #e0e0e0;
-    border-radius: 20rpx;
+    flex-direction: row;
+    align-items: center;
+    border: 2rpx solid #e8e8e8;
+    border-radius: 40rpx;
     background: #f8f9fa;
-    padding: 10rpx;
+    padding: 6rpx 6rpx 6rpx 24rpx;
 }
 
 .custom-input {
-    width: 100%;
+    flex: 1;
     background: transparent;
-    padding: 20rpx;
     font-size: 28rpx;
-    border: none;
-    height: 60rpx;
-    line-height: 60rpx;
+    height: 68rpx;
+    line-height: 68rpx;
 }
-
-.custom-input:focus { outline: none; }
 
 .send-button {
     background: linear-gradient(135deg, #27ae60, #2ecc71);
-    color: white;
-    border-radius: 10rpx;
-    padding: 15rpx 30rpx;
+    color: #fff;
+    border-radius: 34rpx;
+    padding: 0 32rpx;
     font-size: 26rpx;
     font-weight: 600;
     border: none;
     box-shadow: 0 4rpx 16rpx rgba(39, 174, 96, 0.3);
-    transition: all 0.3s ease;
     min-width: 120rpx;
+    height: 68rpx;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
 }
 
 .send-button:active:not(.disabled) {
@@ -369,7 +385,7 @@ const getCurrentTime = () => {
     width: 32rpx;
     height: 32rpx;
     border: 4rpx solid transparent;
-    border-top: 4rpx solid white;
+    border-top: 4rpx solid #fff;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }

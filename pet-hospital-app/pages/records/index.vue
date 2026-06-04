@@ -145,7 +145,7 @@ onShow(() => {
 /* 记录容器样式 */
 .records-container {
     background-color: #f8f9fa; /* 浅灰色背景 */
-    min-height: 100vh; /* 最小高度为整个视口高度 */
+     /* 最小高度为整个视口高度 */
 }
 
 /* 记录列表容器样式 */

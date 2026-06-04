@@ -144,7 +144,7 @@ onUnload(() => {
 .tips-container {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100%;
     background: #f5f9f6;
 }
 

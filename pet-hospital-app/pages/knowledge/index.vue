@@ -110,7 +110,7 @@ const toDetail = (id) => {
 /* 知识库页面容器样式 */
 .knowledge-container {
     background-color: #f8f9fa; /* 浅灰色背景 */
-    min-height: 100vh; /* 最小高度为视口高度 */
+     /* 最小高度为视口高度 */
     padding-bottom: 20rpx; /* 底部内边距 */
 }
 

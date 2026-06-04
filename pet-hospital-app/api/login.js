@@ -57,3 +57,51 @@ export function getCodeImg() {
     timeout: 20000
   })
 }
+
+// 发送邮箱验证码（注册）
+export function sendVerifyCode(email) {
+  return request({
+    url: '/sendVerifyCode',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: { email }
+  })
+}
+
+// 发送邮箱验证码（重置密码）
+export function sendResetCode(email) {
+  return request({
+    url: '/sendResetCode',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: { email }
+  })
+}
+
+// 验证邮箱验证码
+export function verifyCode(email, code) {
+  return request({
+    url: '/verifyCode',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: { email, code }
+  })
+}
+
+// 重置密码
+export function resetPassword(email, code, newPassword) {
+  return request({
+    url: '/resetPassword',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: { email, code, newPassword }
+  })
+}

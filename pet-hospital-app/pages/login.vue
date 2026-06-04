@@ -1,9 +1,8 @@
 <template>
 	<view class="login-container">
 		<view class="login-header">
-			<image class="logo" :src="globalConfig.appInfo.logo" mode="aspectFit"></image>
 			<view class="title">登录</view>
-			<view class="subtitle">欢迎使用我们的脚手架</view>
+			<view class="subtitle">这里是丫丫宠物医院</view>
 		</view>
 
 		<view class="login-form">
@@ -61,6 +60,9 @@
 				<text class="text">没有账号？</text>
 				<text @click="handleUserRegister" class="link">立即注册</text>
 			</view>
+			<view class="forgot-link">
+				<text @click="handleForgotPassword" class="link">忘记密码？</text>
+			</view>
 		</view>
 	</view>
 </template>
@@ -91,7 +93,6 @@
 	const codeUrl = ref('');
 	const captchaEnabled = ref(true);
 	const register = ref(true);
-	const globalConfig = ref(getApp().globalData.config);
 	const loginForm = ref({
 		username: "",
 		password: "",
@@ -112,6 +113,10 @@
 	// 用户注册
 	const handleUserRegister = () => {
 		proxy.$tab.redirectTo(`/pages/register`)
+	}
+	// 忘记密码
+	const handleForgotPassword = () => {
+		proxy.$tab.redirectTo(`/pages/forgot-password/index`)
 	}
 	// 获取图形验证码
 	const getCode = () => {
@@ -235,7 +240,6 @@
 						width: 220rpx;
 						height: 70rpx;
 						border-radius: 15rpx;
-						overflow: hidden;
 						background: #f8f9fa;
 
 						.captcha-img {
@@ -263,7 +267,16 @@
 			text-align: center;
 			padding: 40rpx 0;
 
-			.agreement,
+			.forgot-link {
+				margin-bottom: 20rpx;
+
+				.link {
+					font-size: 26rpx;
+					color: white;
+					text-decoration: underline;
+				}
+			}
+
 			.register-link {
 				margin-bottom: 20rpx;
 

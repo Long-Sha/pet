@@ -312,7 +312,7 @@ onLoad(() => {
 <style lang="scss" scoped>
 .pet-identification-container {
 	padding: 20rpx;
-	min-height: 100vh;
+	
 	background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
