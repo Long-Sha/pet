@@ -83,11 +83,6 @@
 						</button>
 					</view>
 
-					<!-- 分享按钮 -->
-					<view class="action-buttons">
-						<button class="btn-share" @click="shareResult">分享结果</button>
-						<button class="btn-save" @click="saveResult">保存记录</button>
-					</view>
 				</view>
 			</view>
 		</view>
@@ -247,52 +242,6 @@ const getPetTypeIcon = (petType) => {
 	if (petType === '狗') return '/static/images/dog-icon.png'
 	if (petType === '猫') return '/static/images/cat-icon.png'
 	return '/static/images/pet-icon.png'
-}
-
-// 分享结果
-const shareResult = () => {
-	if (!result.value) return
-
-	uni.share({
-		provider: 'weixin',
-		scene: 'WXSceneSession',
-		type: 0,
-		title: `我的宠物是${result.value.breed}！`,
-		summary: `使用宠物医院App识别，置信度${(result.value.confidence * 100).toFixed(1)}%`,
-		imageUrl: imageUrl.value,
-		success: () => {
-			uni.showToast({
-				title: '分享成功',
-				icon: 'success'
-			})
-		},
-		fail: (err) => {
-			console.error('分享失败:', err)
-			uni.showToast({
-				title: '分享失败',
-				icon: 'none'
-			})
-		}
-	})
-}
-
-// 保存结果
-const saveResult = () => {
-	if (!result.value) return
-
-	uni.showModal({
-		title: '保存记录',
-		content: '是否将识别结果保存到您的记录中？',
-		success: (res) => {
-			if (res.confirm) {
-				// 这里可以调用API保存记录
-				uni.showToast({
-					title: '保存成功',
-					icon: 'success'
-				})
-			}
-		}
-	})
 }
 
 // 跳转到养宠小贴士页面
@@ -606,30 +555,6 @@ onLoad(() => {
 				}
 			}
 
-			.action-buttons {
-				display: flex;
-				gap: 20rpx;
-
-				.btn-share {
-					flex: 1;
-					background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-					color: white;
-					border: none;
-					border-radius: 10rpx;
-					padding: 20rpx;
-					font-size: 28rpx;
-				}
-
-				.btn-save {
-					flex: 1;
-					background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
-					color: white;
-					border: none;
-					border-radius: 10rpx;
-					padding: 20rpx;
-					font-size: 28rpx;
-				}
-			}
 		}
 	}
 }

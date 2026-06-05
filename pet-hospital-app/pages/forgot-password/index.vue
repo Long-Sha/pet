@@ -2,10 +2,17 @@
 	<view class="forgot-container">
 		<view class="forgot-header">
 			<view class="title">重置密码</view>
-			<view class="subtitle">输入注册邮箱获取验证码</view>
+			<view class="subtitle">输入账号和注册邮箱获取验证码</view>
 		</view>
 
 		<view class="forgot-form">
+			<view class="form-item">
+				<view class="input-wrapper">
+					<view class="iconfont icon-user input-icon"></view>
+					<input v-model="username" class="input" type="text" placeholder="请输入账号" maxlength="30" />
+				</view>
+			</view>
+
 			<view class="form-item">
 				<view class="input-wrapper">
 					<view class="iconfont icon-email input-icon"></view>
@@ -59,24 +66,32 @@
 	import { sendResetCode, resetPassword } from '@/api/login'
 
 	const { proxy } = getCurrentInstance()
-	const email = ref(''); const code = ref(''); const password = ref(''); const confirmPassword = ref('')
-	const counting = ref(false); const countdown = ref(60); const countBtnText = ref("发送验证码")
+	const username = ref('')
+	const email = ref('')
+	const code = ref('')
+	const password = ref('')
+	const confirmPassword = ref('')
+	const counting = ref(false)
+	const countdown = ref(60)
+	const countBtnText = ref("发送验证码")
 	let timer = null
 
 	const handleBackLogin = () => proxy.$tab.redirectTo('/pages/login')
 
 	const sendCode = () => {
+		if (!username.value) return proxy.$modal.msgError("请输入账号")
 		if (!email.value) return proxy.$modal.msgError("请先输入邮箱")
 		if (!/^[\w.\-]+@[\w\-]+(\.[\w\-]+)+$/.test(email.value)) return proxy.$modal.msgError("邮箱格式不正确")
 		if (counting.value) return
 		counting.value = true; countdown.value = 60; countBtnText.value = "发送中..."
-		sendResetCode(email.value).then(() => {
+		sendResetCode(username.value, email.value).then(() => {
 			proxy.$modal.msgSuccess("验证码已发送")
 			timer = setInterval(() => { countdown.value--; if (countdown.value <= 0) { clearInterval(timer); counting.value = false; countBtnText.value = "重新发送" } }, 1000)
 		}).catch(() => { counting.value = false; countBtnText.value = "发送验证码" })
 	}
 
 	const handleReset = () => {
+		if (!username.value) return proxy.$modal.msgError("请输入账号")
 		if (!email.value) return proxy.$modal.msgError("请输入邮箱")
 		if (!code.value) return proxy.$modal.msgError("请输入验证码")
 		if (!password.value) return proxy.$modal.msgError("请输入新密码")
@@ -84,7 +99,7 @@
 		if (password.value !== confirmPassword.value) return proxy.$modal.msgError("两次输入的密码不一致")
 		if (password.value.length < 5 || password.value.length > 20) return proxy.$modal.msgError("密码长度必须在5到20个字符之间")
 		proxy.$modal.loading("重置中，请耐心等待...")
-		resetPassword(email.value, code.value, password.value).then(() => {
+		resetPassword(username.value, email.value, code.value, password.value).then(() => {
 			proxy.$modal.closeLoading()
 			proxy.$modal.confirm("密码重置成功！请使用新密码登录。").then(r => { if (r.confirm) uni.redirectTo({ url: '/pages/login' }) })
 		}).catch(() => proxy.$modal.closeLoading())

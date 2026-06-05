@@ -47,15 +47,18 @@ public class SysEmailController {
      */
     @PostMapping("/sendResetCode")
     public AjaxResult sendResetCode(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
         String email = body.get("email");
+        if (username == null || username.isEmpty()) {
+            return AjaxResult.error("账号不能为空");
+        }
         if (email == null || email.isEmpty()) {
             return AjaxResult.error("邮箱不能为空");
         }
-        // 检查邮箱是否已注册
-        SysUser user = new SysUser();
-        user.setEmail(email);
-        if (userService.selectUserByEmail(email) == null) {
-            return AjaxResult.error("该邮箱未注册");
+        // 检查账号和邮箱是否匹配
+        SysUser user = userService.selectUserByUserName(username);
+        if (user == null || !email.equals(user.getEmail())) {
+            return AjaxResult.error("账号与邮箱不匹配");
         }
         try {
             emailService.sendResetCode(email);
@@ -86,10 +89,11 @@ public class SysEmailController {
      */
     @PostMapping("/resetPassword")
     public AjaxResult resetPassword(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
         String email = body.get("email");
         String code = body.get("code");
         String newPassword = body.get("newPassword");
-        if (email == null || code == null || newPassword == null) {
+        if (username == null || email == null || code == null || newPassword == null) {
             return AjaxResult.error("参数不完整");
         }
         if (newPassword.length() < 5 || newPassword.length() > 20) {
@@ -99,10 +103,10 @@ public class SysEmailController {
         if (!emailService.verifyCode(email, code)) {
             return AjaxResult.error("验证码错误或已过期");
         }
-        // 查找用户
-        SysUser user = userService.selectUserByEmail(email);
-        if (user == null) {
-            return AjaxResult.error("该邮箱未注册");
+        // 校验账号和邮箱是否匹配
+        SysUser user = userService.selectUserByUserName(username);
+        if (user == null || !email.equals(user.getEmail())) {
+            return AjaxResult.error("账号与邮箱不匹配");
         }
         // 重置密码
         user.setPassword(SecurityUtils.encryptPassword(newPassword));
