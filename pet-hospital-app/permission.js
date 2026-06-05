@@ -8,8 +8,9 @@ const loginPage = "/pages/login"
 
 // 页面白名单
 const whiteList = [
-	'/pages/login', 
-	'/pages/register', 
+	'/pages/login',
+	'/pages/register',
+	'/pages/forgot-password/index',
 	'/pages/common/popup/index',
 	'/pages/common/webview/index',
 	'/pages/common/textview/index'
@@ -38,7 +39,6 @@ list.forEach(item => {
 	uni.addInterceptor(item, {
 		invoke(to) {
 			if (getToken() !== '') {
-				// if (to.url === '/pages/index' || typeof useUserStore().id !== 'number') loginStatus()
 				return true
 			} else {
 				if (checkWhite(to.url)) {

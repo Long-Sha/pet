@@ -51,6 +51,22 @@ spring:
   messages:
     # 国际化资源文件路径
     basename: i18n/messages
+  # 邮件配置
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: 2188923588@qq.com
+    password: vbxuzwfrxpiyecci
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.qq.com
   profiles:
     active: druid
   # 文件上传

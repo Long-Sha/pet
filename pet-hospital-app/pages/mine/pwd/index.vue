@@ -113,7 +113,7 @@
 	}
 
 	.container {
-		min-height: 100vh;
+		
 		padding-bottom: 20px;
 		padding-top: 20px;
 	}

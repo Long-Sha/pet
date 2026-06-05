@@ -142,7 +142,7 @@
 
 	.container {
 		padding-top: 20px;
-		min-height: 100vh;
+		
 		padding-bottom: 20px;
 	}
 

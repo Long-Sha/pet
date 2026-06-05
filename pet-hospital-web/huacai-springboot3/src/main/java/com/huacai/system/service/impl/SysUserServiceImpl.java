@@ -199,6 +199,10 @@ public class SysUserServiceImpl implements ISysUserService
         }
         return UserConstants.UNIQUE;
     }
+	@Override
+	public SysUser selectUserByEmail(String email) {
+		return userMapper.selectUserByEmail(email);
+	}
 
     /**
      * 校验用户是否允许操作

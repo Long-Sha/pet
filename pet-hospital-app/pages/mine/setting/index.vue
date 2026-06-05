@@ -8,7 +8,7 @@
 				<text class="header-title">应用设置</text>
 			</view>
 		</view>
-		
+
 		<view class="content">
 			<view class="menu-list">
 				<view class="menu-item" @click="handleToPwd">
@@ -18,7 +18,7 @@
 					</view>
 					<view class="iconfont icon-right arrow-icon"></view>
 				</view>
-				
+
 				<view class="menu-item" @click="handleCleanTmp">
 					<view class="item-content">
 						<view class="iconfont icon-clean menu-icon"></view>
@@ -27,7 +27,7 @@
 					<view class="iconfont icon-right arrow-icon"></view>
 				</view>
 			</view>
-			
+
 			<view class="logout-section">
 				<button class="logout-btn" @click="handleLogout">退出登录</button>
 			</view>
@@ -36,16 +36,11 @@
 </template>
 
 <script setup>
-import {getCurrentInstance, ref} from 'vue'
-
+import {getCurrentInstance} from 'vue'
 import useUserStore from '@/store/modules/user'
 
 const userStore = useUserStore();
 const {proxy} = getCurrentInstance();
-const windowHeight = ref(0);
-const getWindowHeight = () => {
-    windowHeight.value = uni.getSystemInfoSync().windowHeight
-}
 
 const handleToPwd = () => {
     proxy.$tab.navigateTo('/pages/mine/pwd/index')
@@ -67,119 +62,116 @@ const handleLogout = () => {
         })
     })
 }
-
-getWindowHeight()
 </script>
 
 <style lang="scss" scoped>
 page {
-	background-color: #f5f5f5;
+    background-color: #f5f6fa;
 }
 
 .container {
-	min-height: 100vh;
-	padding-bottom: 20px;
+    
+    padding-bottom: 40rpx;
 }
 
 .setting-header {
-	background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-	padding: 30px 20px;
-	border-bottom-left-radius: 20px;
-	border-bottom-right-radius: 20px;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-	
-	.header-content {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		
-		.icon-container {
-			width: 70px;
-			height: 70px;
-			border-radius: 50%;
-			background: rgba(255, 255, 255, 0.2);
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			margin-bottom: 15px;
-			border: 3px solid rgba(255, 255, 255, 0.3);
-			
-			.setting-icon {
-				font-size: 36px;
-				color: white;
-			}
-		}
-		
-		.header-title {
-			color: white;
-			font-size: 22px;
-			font-weight: 500;
-		}
-	}
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    padding: 60rpx 40rpx;
+    border-bottom-left-radius: 40rpx;
+    border-bottom-right-radius: 40rpx;
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+
+    .header-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        .icon-container {
+            width: 120rpx;
+            height: 120rpx;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24rpx;
+            border: 6rpx solid rgba(255, 255, 255, 0.3);
+
+            .setting-icon {
+                font-size: 56rpx;
+                color: #fff;
+            }
+        }
+
+        .header-title {
+            color: #fff;
+            font-size: 36rpx;
+            font-weight: 500;
+        }
+    }
 }
 
 .content {
-	padding: 20px;
-	position: relative;
-	top: -30px;
+    padding: 30rpx;
+    margin-top: -30rpx;
+    position: relative;
+    z-index: 10;
 }
 
 .menu-list {
-	background: white;
-	border-radius: 15px;
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-	overflow: hidden;
-	margin-bottom: 20px;
+    background: #fff;
+    border-radius: 20rpx;
+    box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-bottom: 30rpx;
 }
 
 .menu-item {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding: 20px;
-	border-bottom: 1px solid #f0f0f0;
-	
-	&:last-child {
-		border-bottom: none;
-	}
-	
-	.item-content {
-		display: flex;
-		align-items: center;
-		
-		.menu-icon {
-			font-size: 20px;
-			color: #4facfe;
-			margin-right: 15px;
-			width: 24px;
-			text-align: center;
-		}
-		
-		.menu-text {
-			font-size: 16px;
-			color: #333;
-		}
-	}
-	
-	.arrow-icon {
-		font-size: 16px;
-		color: #ccc;
-	}
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36rpx 30rpx;
+    border-bottom: 2rpx solid #f5f5f5;
+
+    &:last-child { border-bottom: none; }
+
+    .item-content {
+        display: flex;
+        align-items: center;
+
+        .menu-icon {
+            font-size: 36rpx;
+            color: #4facfe;
+            margin-right: 24rpx;
+            width: 48rpx;
+            text-align: center;
+        }
+
+        .menu-text {
+            font-size: 30rpx;
+            color: #333;
+        }
+    }
+
+    .arrow-icon {
+        font-size: 28rpx;
+        color: #ccc;
+    }
 }
 
 .logout-section {
-	padding: 0 10px;
+    padding: 0 10rpx;
 }
 
 .logout-btn {
-	background: #fff;
-	border: 1px solid #ff4d4f;
-	color: #ff4d4f;
-	font-size: 16px;
-	font-weight: 500;
-	border-radius: 10px;
-	height: 45px;
-	line-height: 45px;
-	width: 100%;
+    background: #fff;
+    border: 2rpx solid #ff4d4f;
+    color: #ff4d4f;
+    font-size: 32rpx;
+    font-weight: 500;
+    border-radius: 20rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    width: 100%;
 }
 </style>

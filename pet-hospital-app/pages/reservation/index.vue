@@ -231,7 +231,7 @@ onShow(() => {
 /* 预约页面容器样式 */
 .appointment-container {
     background-color: #f8f9fa; /* 浅灰色背景 */
-    min-height: 100vh; /* 最小高度为视口高度 */
+     /* 最小高度为视口高度 */
     padding-bottom: 150rpx; /* 底部内边距，为操作栏留出空间 */
 }
 

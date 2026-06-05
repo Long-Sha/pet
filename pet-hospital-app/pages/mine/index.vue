@@ -1,5 +1,5 @@
 <template>
-	<view class="mine-container" :style="{height: `${windowHeight}px`}">
+	<view class="mine-container">
 		<!--顶部个人信息栏-->
 		<view class="header-section">
 			<view class="user-profile">
@@ -52,21 +52,16 @@
 		ref,
 		getCurrentInstance,
 	} from 'vue'
-	
+
 	import useUserStore from '@/store/modules/user'
-	
+
 	const userStore = useUserStore();
-	
+
 	const {
 		proxy
 	} = getCurrentInstance();
-	
+
 	const version = ref(getApp().globalData.config.appInfo.version);
-	const windowHeight = ref(0);
-	
-	const getWindowHeight = () => {
-		windowHeight.value = uni.getSystemInfoSync().windowHeight - 50
-	}
 
 	const handleToInfo = () => {
 		proxy.$tab.navigateTo('/pages/mine/info/index')
@@ -86,117 +81,121 @@
 		})
 		proxy.$tab.navigateTo('/pages/mine/avatar/index')
 	}
-	
-	getWindowHeight()
+
 	userStore.getInfo()
 </script>
 
 <style lang="scss">
 	page {
-		background-color: #f8f9fa;
+		background-color: #f5f6fa;
 	}
 
 	.mine-container {
 		width: 100%;
-		height: 100%;
 		
+
 		.header-section {
-			padding: 30px 20px;
+			padding: 60rpx 40rpx;
 			background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-			color: white;
-			border-bottom-left-radius: 20px;
-			border-bottom-right-radius: 20px;
-			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-			
+			border-bottom-left-radius: 40rpx;
+			border-bottom-right-radius: 40rpx;
+			box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+
 			.user-profile {
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
-				
+
 				.avatar-container {
 					.cu-avatar {
-						width: 70px;
-						height: 70px;
-						border: 3px solid rgba(255, 255, 255, 0.3);
-						box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-						
+						width: 140rpx;
+						height: 140rpx;
+						border-radius: 50%;
+						border: 6rpx solid rgba(255, 255, 255, 0.3);
+						box-shadow: 0 8rpx 16rpx rgba(0, 0, 0, 0.1);
+
 						.icon {
-							font-size: 40px;
+							font-size: 60rpx;
 						}
 					}
 				}
-				
+
 				.user-info-container {
 					flex: 1;
-					margin-left: 15px;
-					
+					margin-left: 30rpx;
+
 					.login-tip {
-						font-size: 20px;
+						font-size: 36rpx;
 						font-weight: 500;
-						margin-bottom: 5px;
+						color: #fff;
 					}
-					
+
 					.user-name {
-						font-size: 22px;
+						font-size: 40rpx;
 						font-weight: 600;
+						color: #fff;
 					}
 				}
-				
+
 				.edit-profile-btn {
 					display: flex;
 					align-items: center;
 					background: rgba(255, 255, 255, 0.2);
-					padding: 8px 15px;
-					border-radius: 20px;
-					font-size: 14px;
-					backdrop-filter: blur(10px);
-					
+					padding: 16rpx 30rpx;
+					border-radius: 40rpx;
+					font-size: 26rpx;
+					color: #fff;
+
 					.icon-right {
-						margin-left: 5px;
+						margin-left: 10rpx;
+						font-size: 24rpx;
 					}
 				}
 			}
 		}
 
 		.content-section {
+			padding: 0 30rpx;
+			margin-top: -30rpx;
 			position: relative;
-			top: -30px;
-			padding: 0 15px;
-			
+			z-index: 10;
+
 			.menu-grid {
 				display: flex;
 				flex-wrap: wrap;
-				background: white;
-				border-radius: 15px;
-				padding: 20px 0;
-				box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-				
+				background: #fff;
+				border-radius: 30rpx;
+				padding: 40rpx 0;
+				box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+
 				.menu-item {
 					flex: 0 0 50%;
 					text-align: center;
-					margin: 5px 0;
+					padding: 20rpx 0;
 					display: flex;
 					flex-direction: column;
 					align-items: center;
-					
+
 					.icon-container {
-						width: 45px;
-						height: 45px;
+						width: 90rpx;
+						height: 90rpx;
 						border-radius: 50%;
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						margin-bottom: 8px;
-						color: white;
-						box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-						
+						margin-bottom: 16rpx;
+						color: #fff;
+						box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+
 						.icon {
-							font-size: 20px;
+							font-size: 40rpx;
 						}
 					}
-					
+
+					.bg-blue { background-color: #409EFF; }
+					.bg-green { background-color: #67C23A; }
+
 					.menu-text {
-						font-size: 15px;
+						font-size: 28rpx;
 						color: #333;
 						font-weight: 500;
 					}

@@ -38,7 +38,7 @@ onLoad((options) => {
 /* 知识详情页面容器样式 */
 .knowledge-detail-container {
     background-color: #f8f9fa;  /* 浅灰色背景，与列表页保持一致 */
-    min-height: 100vh;          /* 最小高度为视口高度，确保占满整个屏幕 */
+              /* 最小高度为视口高度，确保占满整个屏幕 */
     padding-bottom: 40rpx;      /* 底部内边距，为内容提供呼吸空间 */
 }
 
