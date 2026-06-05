@@ -8,10 +8,10 @@
         <version>3.5.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.huacai</groupId>
-    <artifactId>huacai</artifactId>
+    <groupId>com.pet</groupId>
+    <artifactId>pet-hospital</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>huacai-easy</name>
+    <name>pet-hospital</name>
     <description>宠物医院管理端</description>
 
     <properties>

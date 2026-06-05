@@ -71,14 +71,14 @@ export function sendVerifyCode(email) {
 }
 
 // 发送邮箱验证码（重置密码）
-export function sendResetCode(email) {
+export function sendResetCode(username, email) {
   return request({
     url: '/sendResetCode',
     headers: {
       isToken: false
     },
     method: 'post',
-    data: { email }
+    data: { username, email }
   })
 }
 
@@ -95,13 +95,13 @@ export function verifyCode(email, code) {
 }
 
 // 重置密码
-export function resetPassword(email, code, newPassword) {
+export function resetPassword(username, email, code, newPassword) {
   return request({
     url: '/resetPassword',
     headers: {
       isToken: false
     },
     method: 'post',
-    data: { email, code, newPassword }
+    data: { username, email, code, newPassword }
   })
 }
