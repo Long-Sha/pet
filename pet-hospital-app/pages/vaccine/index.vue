@@ -210,18 +210,12 @@ const submit = () => {
 
     //调用API提交预约
     addReservation(form).then(res => {
-        //关闭加载状态
         uni.hideLoading()
-        //显示成功提示
-        uni.showToast({
-            title: '预约成功',
-            icon: "success"
-        })
-
-        //跳转到预约记录页面
-        uni.switchTab({
-            url: '/pages/records/index'
-        })
+        uni.showToast({ title: '预约成功', icon: "success" })
+        uni.switchTab({ url: '/pages/records/index' })
+    }).catch(err => {
+        uni.hideLoading()
+        uni.showToast({ title: '预约失败，请重试', icon: "none" })
     })
 
 }

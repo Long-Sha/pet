@@ -66,7 +66,8 @@ export function sendVerifyCode(email) {
       isToken: false
     },
     method: 'post',
-    data: { email }
+    data: { email },
+    timeout: 60000
   })
 }
 
