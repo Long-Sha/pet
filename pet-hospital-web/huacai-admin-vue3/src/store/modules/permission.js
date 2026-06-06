@@ -56,8 +56,14 @@ const usePermissionStore = defineStore(
   })
 
 // 遍历后台传来的路由字符串，转换为组件对象
+// 需要隐藏的菜单名称
+const HIDDEN_MENUS = ['菜单管理', '字典管理', '参数设置', '代码生成']
+
 function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
   return asyncRouterMap.filter(route => {
+    // 过滤掉隐藏菜单
+    if (route.name && HIDDEN_MENUS.includes(route.name)) return false
+    if (route.meta && route.meta.title && HIDDEN_MENUS.includes(route.meta.title)) return false
     if (type && route.children) {
       route.children = filterChildren(route.children)
     }

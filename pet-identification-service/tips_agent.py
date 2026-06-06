@@ -91,6 +91,7 @@ class TipsAgent:
             for chunk in stream:
                 if chunk.choices and chunk.choices[0].delta.content:
                     content = chunk.choices[0].delta.content
+                    content = content.replace("\n", "{{BR}}")
                     yield f"data: {content}\n\n"
 
             yield "data: [DONE]\n\n"
